@@ -1,0 +1,55 @@
+services:
+  # FastAPI Server
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - POSTGRES_SERVER=postgres
+      - POSTGRES_USER=crm_admin
+      - POSTGRES_PASSWORD=crm_secure_password_123
+      - POSTGRES_DB=crm_production_db
+      - MONGODB_URL=mongodb://mongo:27017
+    depends_on:
+      - postgres
+      - mongo
+
+  # React Client
+  frontend:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: crm_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: crm_admin
+      POSTGRES_PASSWORD: crm_secure_password_123
+      POSTGRES_DB: crm_production_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # MongoDB Database
+  mongo:
+    image: mongo:6-jammy
+    container_name: crm_mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  postgres_data:
+  mongo_data:
